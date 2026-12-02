@@ -1,10 +1,11 @@
 <script>
-	import ChartTemplate from '#lib/components/molecules/ChartTemplate.svelte';
+	import Chart from '#lib/components/molecules/Chart.svelte';
 
 	let { data } = $props();
 </script>
 <section>
-<ChartTemplate
+    
+<Chart
 	chartType="bar"
 	title="voertuigtypes"
 	chartLabels={data.vehicleType}
@@ -12,7 +13,7 @@
 	dataLabel="Soorten voertuigtypes"
 />
 
-<ChartTemplate
+<Chart
 	chartType="bar"
 	title="Transporttypes"
 	chartLabels={data.transportType}
@@ -20,7 +21,7 @@
 	dataLabel="Soorten transporttypes"
 />
 
-<ChartTemplate
+<Chart
 	chartType="pie"
 	title="Activiteit"
 	chartLabels={data.activityType}
@@ -28,7 +29,7 @@
 	dataLabel="Soorten activiteiten"
 />
 
-<ChartTemplate
+<Chart
 	chartType="bar"
 	title="Locatie Activiteit"
 	chartLabels={data.activityLocationType}
@@ -38,6 +39,7 @@
 </section>
 
 <style>
+    
 section {
     display: flex;
     flex-wrap: wrap;
