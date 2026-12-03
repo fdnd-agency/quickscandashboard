@@ -60,7 +60,6 @@
 			</ul>
 		</div>
 
-		<hr />
 
 		<div class="manage">
 			<h2>Manage</h2>
@@ -89,7 +88,6 @@
 			</ul>
 		</div>
 
-		<hr />
 
 		<div class="quickscan">
 			<h2>Quickscan</h2>
@@ -180,16 +178,10 @@
 	    font-size: var(--text-size-s);
 	}
 
-	hr {
-		width: 100%;
-		margin: 0;
-		opacity: 0.2;
 	}
 
 	ul {
 		list-style: none;
-		padding: 0;
-		margin: 0;
 	}
 
 	a {

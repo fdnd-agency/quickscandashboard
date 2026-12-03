@@ -56,7 +56,6 @@
 }
 
 body {
-	margin: 0;
 	background: var(--background);
 }
 
@@ -85,5 +84,4 @@ a {
 
 h1 {
 	color: var(--text-color);
-	margin: 0;
 }

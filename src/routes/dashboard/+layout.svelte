@@ -19,7 +19,6 @@
 
 <style>
 	:global(body:has(.collapsible-menu :checked)) {
-		/*border: 10px solid red;*/
 		main {
 			margin-left: 75px;
 		}
