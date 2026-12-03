@@ -65,7 +65,7 @@ body {
 
 /* Global hoeft niet omdat dit al globaal is in dit bestand */
 
-input:focus-visible + label {
+body:has(#menu:focus-visible) label[for="menu"] {
 	outline: 2px solid white;
 	border-radius: 3px;
 }
