@@ -28,7 +28,7 @@
 					width="93.45"
 					fetchpriority="high"
 				/>
-				<img src={logominctc} alt="" class="logo-min" height="40" width="40" />
+				<img src={logominctc} alt="" class="logo-min" height="32" width="22.4" />
 			</a>
 		</div>
 
@@ -127,16 +127,15 @@
 			width: var(--sidebar-width-collapsed);
 		}
 		.logo {
-			display: none;
+			opacity: 0;
 		}
 		.logo-min {
-			display: block;
+			opacity: 1;
 		}
+
+		h2,
 		span {
-			overflow: hidden;
-		}
-		h2 {
-			display: none;
+			opacity: 0;
 		}
 	}
 
@@ -146,8 +145,11 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		width: 250px;
 		width: var(--sidebar-width);
+		border-right: 1px solid var(--component-outline);
+		transition: width .2s;
+		overflow: hidden;
+
 	}
 
 	.logo {
@@ -155,9 +157,8 @@
 	}
 
 	.logo-min {
-		display: none;
-		padding: var(--spacing-8px) var(--spacing-4px) var(--spacing-16px);
-		overflow: auto;
+		padding: var(--spacing-16px) 12px;
+		opacity: 0;
 	}
 
 	.data-insights,
@@ -179,6 +180,10 @@
 	    font-size: var(--text-size-s);
 	}
 
+	h2,
+	span {
+		white-space: nowrap;
+		transition: opacity .2s;
 	}
 
 	ul {
@@ -210,14 +215,21 @@
 	li img {
 		width: 15px;
 		height: 15px;
+		flex-shrink: 0;
 	}
 
 	.profile {
 		margin-top: auto;
 	}
 
+	.logodiv a {
+		display: grid;
 	}
 
+	.logo,
+	.logo-min {
+		grid-area: 1 / 1;
+		transition: opacity .2s;
 	}
 
 </style>

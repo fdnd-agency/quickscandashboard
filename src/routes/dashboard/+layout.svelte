@@ -29,5 +29,6 @@
 		display: grid;
 		place-items: center;
 		margin-left: 275px;
+		transition: margin-left .2s;
 	}
 </style>
