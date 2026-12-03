@@ -124,7 +124,7 @@
 
 	.collapsible-menu:has(:checked) {
 		.menu-content {
-			width: 3rem;
+			width: var(--sidebar-width-collapsed);
 		}
 		.logo {
 			display: none;
@@ -147,6 +147,7 @@
 		flex-direction: column;
 		height: 100%;
 		width: 250px;
+		width: var(--sidebar-width);
 	}
 
 	.logo {
