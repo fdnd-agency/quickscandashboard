@@ -1,5 +1,6 @@
 <script>
 	import Sidebar from '#lib/components/organisms/sidebar-page.svelte';
+	import Header from '#lib/components/molecules/header.svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import '#lib/styles/stylesheet.css';
 
@@ -10,7 +11,7 @@
 	<link rel="icon" href={favicon} />
 	<title>Coding The Curbs Dashboard</title>
 </svelte:head>
-
+<Header />
 <Sidebar />
 <main>
 	{@render children()}

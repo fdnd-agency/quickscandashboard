@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 
 	// Geïmporteerde favicons
-	import sidebar from '#lib/assets/Sidebar.svg';
 	import daydetail from '#lib/assets/daydetail.svg';
 	import groups from '#lib/assets/groups.svg';
 	import locations from '#lib/assets/locations.svg';
@@ -114,7 +113,6 @@
 	</nav>
 
 	<input id="menu" class="visually-hidden" type="checkbox" />
-	<label for="menu"><img class="menu-svg" src={sidebar} alt="Menu in- of uitklappen" /></label>
 </div>
 
 <style>
@@ -225,22 +223,8 @@
 		margin-top: auto;
 	}
 
-	input {
-		align-self: flex-start;
 	}
 
-	label {
-		display: flex;
-		align-items: center;
-		align-self: flex-start;
-		margin: var(--spacing-8px);
-		padding: var(--spacing-8px);
-		border-radius: var(--border-radius);
-		cursor: pointer;
-		transition: background-color 0.15s;
 	}
 
-	label:hover {
-		background-color: var(--hover-color);
-	}
 </style>
