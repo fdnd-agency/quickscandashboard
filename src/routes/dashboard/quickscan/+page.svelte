@@ -37,7 +37,7 @@
 	dataLabel="Locaties activiteiten"
 />
 
-<ChartTemplate
+<Chart
 	chartType="pie"
 	title="Hinder"
 	chartLabels={data.hinderType}
@@ -45,7 +45,7 @@
 	dataLabel="soorten hinder"
 />
 
-<ChartTemplate
+<Chart
 	chartType="pie"
 	title="Status plek"
 	chartLabels={data.statusType}
