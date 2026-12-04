@@ -1,5 +1,6 @@
 <script>
 	import Sidebar from '#lib/components/organisms/sidebar-page.svelte';
+	import Header from '#lib/components/molecules/header.svelte';
 	import favicon from '#lib/assets/favicon.svg';
 	import '#lib/styles/stylesheet.css';
 
@@ -12,7 +13,7 @@
 	<link rel="icon" href={favicon} />
 	<title>Coding The Curbs Dashboard</title>
 </svelte:head>
-
+<Header />
 <Sidebar />
 
 
@@ -28,12 +29,7 @@
 </main>
 
 <style>
-
-	:global(:has(.collapsible-menu :checked)) {
-	    header {
-			margin-left: 100px;	
-		}
-	    
+	:global(body:has(.collapsible-menu :checked)) {
 		main {
 			margin-left: 75px;
 		}
@@ -55,6 +51,7 @@
 		display: grid;
 		place-items: center;
 		margin-left: 275px;
+		transition: margin-left .2s;
 	}
 	
 </style>

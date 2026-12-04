@@ -22,6 +22,10 @@
 	--spacing-23px: 23px;
 	--spacing-34px: 34px;
 
+	/* Sidebar breedtes (uitgeklapt / ingeklapt) */
+	--sidebar-width: 250px;
+	--sidebar-width-collapsed: 3rem;
+
 	/* Modular Scale textgroottes */
 	--text-size-xs: 0.5em;
 	--text-size-s: 1em;
@@ -56,13 +60,12 @@
 }
 
 body {
-	margin: 0;
 	background: var(--background);
 }
 
 /* Global hoeft niet omdat dit al globaal is in dit bestand */
 
-input:focus-visible + label {
+body:has(#menu:focus-visible) label[for="menu"] {
 	outline: 2px solid white;
 	border-radius: 3px;
 }
@@ -83,4 +86,7 @@ a {
 	/* al bovenstaande code is om een checkbox visueel te verbergen maar wel zichtbaar te houden voor screenreaders */
 }
 
+h1 {
+	color: var(--text-color);
+}
 

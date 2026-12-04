@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 
 	// Geïmporteerde favicons
-	import sidebar from '#lib/assets/Sidebar.svg';
 	import daydetail from '#lib/assets/daydetail.svg';
 	import groups from '#lib/assets/groups.svg';
 	import locations from '#lib/assets/locations.svg';
@@ -29,7 +28,7 @@
 					width="93.45"
 					fetchpriority="high"
 				/>
-				<img src={logominctc} alt="" class="logo-min" height="40" width="40" />
+				<img src={logominctc} alt="" class="logo-min" height="32" width="22.4" />
 			</a>
 		</div>
 
@@ -61,7 +60,6 @@
 			</ul>
 		</div>
 
-		<hr />
 
 		<div class="manage">
 			<h2>Manage</h2>
@@ -90,7 +88,6 @@
 			</ul>
 		</div>
 
-		<hr />
 
 		<div class="quickscan">
 			<h2>Quickscan</h2>
@@ -114,7 +111,6 @@
 	</nav>
 
 	<input id="menu" class="visually-hidden" type="checkbox" />
-	<label for="menu"><img class="menu-svg" src={sidebar} alt="Menu in- of uitklappen" /></label>
 </div>
 
 <style>
@@ -128,19 +124,18 @@
 
 	.collapsible-menu:has(:checked) {
 		.menu-content {
-			width: 3rem;
+			width: var(--sidebar-width-collapsed);
 		}
 		.logo {
-			display: none;
+			opacity: 0;
 		}
 		.logo-min {
-			display: block;
+			opacity: 1;
 		}
+
+		h2,
 		span {
-			overflow: hidden;
-		}
-		h2 {
-			display: none;
+			opacity: 0;
 		}
 	}
 
@@ -150,7 +145,11 @@
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		width: 250px;
+		width: var(--sidebar-width);
+		border-right: 1px solid var(--component-outline);
+		transition: width .2s;
+		overflow: hidden;
+
 	}
 
 	.logo {
@@ -158,9 +157,8 @@
 	}
 
 	.logo-min {
-		display: none;
-		padding: var(--spacing-8px) var(--spacing-4px) var(--spacing-16px);
-		overflow: auto;
+		padding: var(--spacing-16px) 12px;
+		opacity: 0;
 	}
 
 	.data-insights,
@@ -182,16 +180,14 @@
 	    font-size: var(--text-size-s);
 	}
 
-	hr {
-		width: 100%;
-		margin: 0;
-		opacity: 0.2;
+	h2,
+	span {
+		white-space: nowrap;
+		transition: opacity .2s;
 	}
 
 	ul {
 		list-style: none;
-		padding: 0;
-		margin: 0;
 	}
 
 	a {
@@ -219,28 +215,21 @@
 	li img {
 		width: 15px;
 		height: 15px;
+		flex-shrink: 0;
 	}
 
 	.profile {
 		margin-top: auto;
 	}
 
-	input {
-		align-self: flex-start;
+	.logodiv a {
+		display: grid;
 	}
 
-	label {
-		display: flex;
-		align-items: center;
-		align-self: flex-start;
-		margin: var(--spacing-8px);
-		padding: var(--spacing-8px);
-		border-radius: var(--border-radius);
-		cursor: pointer;
-		transition: background-color 0.15s;
+	.logo,
+	.logo-min {
+		grid-area: 1 / 1;
+		transition: opacity .2s;
 	}
 
-	label:hover {
-		background-color: var(--hover-color);
-	}
 </style>
