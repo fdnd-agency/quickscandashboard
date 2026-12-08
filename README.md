@@ -40,7 +40,7 @@ git checkout dev
 npm install
 ```
 
-Dit haalt ook `chart.js` en `papaparse` binnen, want die staan al in `package.json`. Installeer ze dus **niet** apart met `npm install chart.js` — dan kan de versie afwijken van `package-lock.json` en krijg je conflicten bij het mergen.
+Dit haalt ook `chart.js` binnen, want die staat al in `package.json`. Installeer het dus **niet** apart met `npm install chart.js` — dan kan de versie afwijken van `package-lock.json` en krijg je conflicten bij het mergen.
 
 4. Start de dev-server:
 
@@ -63,7 +63,7 @@ npm run dev -- --open
 
 ### Databron
 
-De grafieken halen hun data uit een als CSV gepubliceerde Google-spreadsheet. De URL staat in `src/routes/dashboard/quickscan/+page.server.js`.
+De grafieken halen hun data als JSON uit een Google-spreadsheet (via het `gviz/tq?tqx=out:json`-endpoint). De URL staat in `src/routes/dashboard/quickscan/+page.server.js`.
 
 Krijg je de melding _"Er ging iets mis bij het ophalen van de data"_ (HTTP 500), dan is de spreadsheet niet meer publiek toegankelijk.
 
@@ -104,8 +104,6 @@ https://www.chartjs.org/ (Chart.js-documentatie)
 
 https://www.youtube.com/watch?v=-FN16LKpkzM (chartjs tutorial)
 
-https://www.npmjs.com/package/papaparse(papaparse documentatie)
-
 ## Designkeuzes
 
 Wij hebben een eigen nieuwe styleguide gemaakt van het quickscan dashboard en deze voor ons eigen dashboard gebruikt, alle kleuren, tekstgroottes gaps en widths hebben wij zelf na-gemaakt en geïmplementeerd, ook hebben we een werkend en getest light en dark mode. Het design zelf van het dashboard daarentegen is een kopie van het al bestaande dashboard.
@@ -119,7 +117,7 @@ dit om naar bar of pie grafieken.
 We hebben specifieke code gemaakt zodat de grafieken die in JS worden geladen en gestyled, de variabelen van de stylesheet kunnen lezen zodat de light en darkmode ook werken binnen de JS van de grafieken.
 
 De grafieken werken via Chart.js https://www.chartjs.org/.
-De data van de grafieken worden via een Google Spreadsheet ingeladen. Dit wordt gedaan via papaparse https://www.npmjs.com/package/papaparse.
+De data van de grafieken worden via een Google Spreadsheet ingeladen. De spreadsheet wordt als JSON opgehaald en met `JSON.parse` omgezet naar objecten, daar is geen extra package voor nodig.
 
 We hebben ons werk gecompacteerd naar zo min mogelijk code voor zoveel mogelijk functionaliteit dit komt omdat we ons herhalende code op hebben gedeeld via componenten!
 

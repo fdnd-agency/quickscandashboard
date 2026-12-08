@@ -1,5 +1,4 @@
 import { error } from '@sveltejs/kit';
-import Papa from 'papaparse';
 
 // Tel hoe vaak elke waarde in een kolom voorkomt.
 // ?? 0 betekent: heb je deze waarde nog niet gezien? begin dan bij 0
@@ -14,33 +13,37 @@ const countColumn = (rows, column) => {
 	return counts;
 };
 
-// Haalt de quickscan-data op uit de als CSV gepubliceerde Google Spreadsheet
+// Haalt de quickscan-data als JSON op uit de Google Spreadsheet (gviz-endpoint)
 // en zet die om naar objecten, zodat de pagina er grafieken van kan maken.
 export async function load({ fetch }) {
 	const res = await fetch(
-		'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5wmgEheMVhpuy8WcQtIfvBUKz5-_g2WEMpq8HzQlDjXFkT_gtiyOKqVJZROhTM5ycWFUGmJlrtIP-/pub?output=csv'
+		'https://docs.google.com/spreadsheets/d/1vEsKb2zxGMj8OP45Csb_kChSGUk_uDHClx9Ht0UwPTk/gviz/tq?tqx=out:json'
 	);
 
 	if (!res.ok) {
 		error(500, 'Er ging iets mis bij het ophalen van de data');
 	}
 
-	// CSV is platte tekst, dus .text() en niet .json()
-	const csv = await res.text();
+	// Google stuurt geen pure JSON terug maar JavaScript:
+	// google.visualization.Query.setResponse({...});
+	// Daarom eerst als tekst ophalen en alleen het stuk tussen de eerste { en laatste } parsen.
+	const text = await res.text();
+	const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 
-	// header: eerste rij wordt kolomnamen, dus row.Voertuigtype i.p.v. rij[9]
-	// skipEmptyLines: Google stuurt een lege laatste regel mee zodat je weet waar het einde/begin is
-	const parsed = Papa.parse(csv, {
-		skipEmptyLines: true,
-		header: true
-	});
+	// cols bevat de kolomnamen (label), elke rij heeft een array c met cellen ({ v: waarde }).
+	// Combineer die tot objecten, zodat je row.Voertuigtype kunt gebruiken i.p.v. rij.c[9].v
+	// Lege cellen zijn null, vandaar ?.v ?? ''
+	const columns = json.table.cols.map((col) => col.label);
+	const rows = json.table.rows.map((row) =>
+		Object.fromEntries(columns.map((column, index) => [column, row.c[index]?.v ?? '']))
+	);
 
-	const vehicleCounts = countColumn(parsed.data, 'Voertuigtype');
-	const transportCounts = countColumn(parsed.data, 'Transporttype');
-	const activityCounts = countColumn(parsed.data, 'Activiteit');
-	const activityLocationCounts = countColumn(parsed.data, 'Plek activiteit');
-	const hinderCounts = countColumn(parsed.data, 'Hinder');
-	const statusCounts = countColumn(parsed.data, 'Status plek');
+	const vehicleCounts = countColumn(rows, 'Voertuigtype');
+	const transportCounts = countColumn(rows, 'Transporttype');
+	const activityCounts = countColumn(rows, 'Activiteit');
+	const activityLocationCounts = countColumn(rows, 'Plek activiteit');
+	const hinderCounts = countColumn(rows, 'Hinder');
+	const statusCounts = countColumn(rows, 'Status plek');
 
 
 	// keys zijn de namen voor de labels, values de aantallen voor de staven/segmenten
