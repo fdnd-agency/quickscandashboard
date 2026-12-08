@@ -1,10 +1,15 @@
 <script>
 	import sidebar from '#lib/assets/Sidebar.svg';
+	import { page } from '$app/state';
 </script>
 
 <header>
 	<label for="menu"><img src={sidebar} alt="Menu in- of uitklappen" /></label>
     <hr />
+    <h1>{page.url.pathname.split('/').at(-1)}</h1>
+	<!-- in een grote string/route elke keer als een"/" word gevonden word de string opgesplitst de .at(-1) selecteerd de laatste split/item in de array.
+    (de array begint altijd bij 0 bij -1 loopt het naar de laatste -2 de een na laatste) -->
+
 </header>
 
 <style>
@@ -22,6 +27,13 @@
 	:global(body:has(#menu:checked)) header {
 		margin-left: var(--sidebar-width-collapsed);
 	}
+		h1 {
+		font-size: var(--text-size-m);
+		margin-left: var(--spacing-16px);
+		color: var(--text-color);
+		font-weight: 300;
+	}
+
 
 	label {
 		display: inline-flex;
