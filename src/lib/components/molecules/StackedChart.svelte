@@ -1,0 +1,132 @@
+<script>
+	import Chart from 'chart.js/auto';
+
+	// datasets: [{ label: 'Goed', data: [3, 5, 2] }, { label: 'Fout', data: [1, 0, 4] }]
+	// horizontal: true → balken liggen (indexAxis 'y')
+	let { title, chartLabels, datasets, horizontal = false } = $props();
+
+	let canvas = $state();
+	// wordt true zodra de grafiek getekend is → dan verbergen we de tabel visueel
+	let ready = $state(false);
+
+	// totaal per categorie (één gestapelde balk), voor de fallback-tabel
+	const totals = $derived(
+		chartLabels.map((_, i) => datasets.reduce((sum, set) => sum + (set.data[i] ?? 0), 0))
+	);
+
+	const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+	// $effect draait alleen in de browser, dus alleen als JavaScript werkt
+	$effect(() => {
+		if (!canvas) return;
+
+		const textColor = cssVar('--text-color');
+		const gridColor = cssVar('--component-outline');
+
+		// Palet uit de stylesheet, één kleur per dataset (loopt rond bij meer datasets)
+		const palette = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].map((name) =>
+			cssVar(name)
+		);
+
+		Chart.defaults.color = textColor;
+		Chart.defaults.borderColor = gridColor;
+
+		const chart = new Chart(canvas, {
+			type: 'bar',
+			data: {
+				labels: $state.snapshot(chartLabels),
+				datasets: $state.snapshot(datasets).map((set, i) => ({
+					label: set.label,
+					data: set.data,
+					backgroundColor: palette[i % palette.length]
+				}))
+			},
+			options: {
+				indexAxis: horizontal ? 'y' : 'x',
+				// stacked op beide assen zorgt dat de datasets op elkaar gestapeld worden
+				scales: {
+					x: { stacked: true },
+					y: { stacked: true, beginAtZero: true }
+				},
+				plugins: {
+					legend: { display: true },
+					tooltip: { mode: 'index', intersect: false }
+				}
+			}
+		});
+
+		ready = true;
+
+		// wordt uitgevoerd vóór de volgende run en bij het verwijderen van het component
+		return () => chart.destroy();
+	});
+</script>
+
+<article class="wrapper">
+	<h2>{title}</h2>
+	<canvas bind:this={canvas} hidden={!ready} aria-hidden="true"></canvas>
+	<table class:visually-hidden={ready}>
+		<caption>{title}</caption>
+		<thead>
+			<tr>
+				<th scope="col">Categorie</th>
+				{#each datasets as set}
+					<th scope="col">{set.label}</th>
+				{/each}
+				<th scope="col">Totaal</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each chartLabels as label, i}
+				<tr>
+					<th scope="row">{label}</th>
+					{#each datasets as set}
+						<td>{set.data[i] ?? 0}</td>
+					{/each}
+					<td>{totals[i]}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</article>
+
+<style>
+	article.wrapper {
+		padding: var(--spacing-16px);
+		background: var(--component-background);
+		color: var(--text-color);
+		border: solid var(--component-outline) 2px;
+		border-radius: 1em;
+
+		h2 {
+			margin: 0;
+			padding-bottom: var(--spacing-8px);
+			font-size: var(--text-size-s);
+			font-weight: 500;
+		}
+	}
+
+	/* fallback-tabel */
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	caption {
+		text-align: left;
+		padding-bottom: var(--spacing-8px);
+		opacity: 0.8;
+	}
+
+	th,
+	td {
+		padding: var(--spacing-4px) var(--spacing-8px) var(--spacing-4px) 0;
+		text-align: left;
+		font-weight: 400;
+		border-bottom: 1px solid var(--component-outline);
+	}
+
+	thead th {
+		font-weight: 500;
+	}
+</style>

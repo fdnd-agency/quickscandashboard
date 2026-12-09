@@ -8,9 +8,28 @@ const countColumn = (rows, column) => {
 	for (const row of rows) {
 		const value = row[column];
 		counts[value] = (counts[value] ?? 0) + 1;
-	}	
+	}
 
 	return counts;
+};
+
+// Groepeer rijen op twee kolommen, voor een gestapelde grafiek (StackedChart).
+// groupColumn = de balken (labels), stackColumn = de stukken in elke balk (datasets).
+// Kleuren worden niet hier gezet, die haalt StackedChart zelf uit het CSS-palet.
+const groupRows = (rows, groupColumn, stackColumn) => {
+	const labels = [...new Set(rows.map((row) => row[groupColumn]))];
+	const stacks = [...new Set(rows.map((row) => row[stackColumn]))];
+
+	const datasets = stacks.map((stack) => ({
+		label: stack,
+		// per balk: tel de rijen die bij deze balk én dit stuk horen
+		data: labels.map(
+			(label) =>
+				rows.filter((row) => row[groupColumn] === label && row[stackColumn] === stack).length
+		)
+	}));
+
+	return { labels, datasets };
 };
 
 // Haalt de quickscan-data als JSON op uit de Google Spreadsheet (gviz-endpoint)
@@ -44,6 +63,7 @@ export async function load({ fetch }) {
 	const activityLocationCounts = countColumn(rows, 'Plek activiteit');
 	const hinderCounts = countColumn(rows, 'Hinder');
 	const statusCounts = countColumn(rows, 'Status plek');
+	const stacked = groupRows(rows, 'Plek activiteit', 'Status plek');
 
 
 	// keys zijn de namen voor de labels, values de aantallen voor de staven/segmenten
@@ -66,6 +86,8 @@ export async function load({ fetch }) {
 		statusType: Object.keys(statusCounts),
 		statusAmount: Object.values(statusCounts),
 
+		// { labels, datasets } voor StackedChart: status per plek activiteit
+		stacked
 	};
 }
 
