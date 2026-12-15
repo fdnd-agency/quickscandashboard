@@ -58,7 +58,6 @@
 			</ul>
 		</div>
 
-
 		<div class="manage">
 			<h2>Manage</h2>
 			<ul class="manage-list">
@@ -85,7 +84,6 @@
 				</li>
 			</ul>
 		</div>
-
 
 		<div class="quickscan">
 			<h2>Quickscan</h2>
@@ -145,9 +143,8 @@
 		height: 100%;
 		width: var(--sidebar-width);
 		border-right: 1px solid var(--component-outline);
-		transition: width .2s;
+		transition: width 0.2s;
 		overflow: hidden;
-
 	}
 
 	.logo {
@@ -175,13 +172,13 @@
 	}
 
 	span {
-	    font-size: var(--text-size-s);
+		font-size: var(--text-size-s);
 	}
 
 	h2,
 	span {
 		white-space: nowrap;
-		transition: opacity .2s;
+		transition: opacity 0.2s;
 	}
 
 	ul {
@@ -227,7 +224,6 @@
 	.logo,
 	.logo-min {
 		grid-area: 1 / 1;
-		transition: opacity .2s;
+		transition: opacity 0.2s;
 	}
-
 </style>
