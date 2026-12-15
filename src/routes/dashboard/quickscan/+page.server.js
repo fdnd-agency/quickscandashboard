@@ -15,7 +15,7 @@ const countColumn = (rows, column) => {
 
 // Haalt de quickscan-data als JSON op uit de Google Spreadsheet (gviz-endpoint)
 // en zet die om naar objecten, zodat de pagina er grafieken van kan maken.
-export async function load({ fetch }) {
+export async function load({ fetch, url }) {
 	const res = await fetch(
 		'https://docs.google.com/spreadsheets/d/1vEsKb2zxGMj8OP45Csb_kChSGUk_uDHClx9Ht0UwPTk/gviz/tq?tqx=out:json'
 	);
@@ -36,14 +36,26 @@ export async function load({ fetch }) {
 	const columns = json.table.cols.map((col) => col.label);
 	const rows = json.table.rows.map((row) =>
 		Object.fromEntries(columns.map((column, index) => [column, row.c[index]?.v ?? '']))
-	);
+  );
+ const range = url.searchParams.get('range') ?? '2d';
+  const days = { '2d': 2, '7d': 7, '30d': 30, '90d': 90, '1y': 365 }[range] ?? 2;
+  const from = new Date();
+  from.setDate(from.getDate() - days);
+	const filtered = rows.filter((row) => {
+                  // Google geeft "Date(2026,8,15)", maand telt vanaf 0
+                  if (!row.Datum) return false;
+                  const [y, m, d] = row.Datum.match(/\d+/g).map(Number);
+                  return new Date(y, m, d) >= from;
 
-	const vehicleCounts = countColumn(rows, 'Voertuigtype');
-	const transportCounts = countColumn(rows, 'Transporttype');
-	const activityCounts = countColumn(rows, 'Activiteit');
-	const activityLocationCounts = countColumn(rows, 'Plek activiteit');
-	const hinderCounts = countColumn(rows, 'Hinder');
-	const statusCounts = countColumn(rows, 'Status plek');
+
+          });
+
+	const vehicleCounts = countColumn(filtered, 'Voertuigtype');
+	const transportCounts = countColumn(filtered, 'Transporttype');
+	const activityCounts = countColumn(filtered, 'Activiteit');
+	const activityLocationCounts = countColumn(filtered, 'Plek activiteit');
+	const hinderCounts = countColumn(filtered, 'Hinder');
+	const statusCounts = countColumn(filtered, 'Status plek');
 
 
 	// keys zijn de namen voor de labels, values de aantallen voor de staven/segmenten
