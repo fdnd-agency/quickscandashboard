@@ -62,7 +62,8 @@
 			},
 			options: {
 				plugins: {
-					legend: { display: isCircular }
+					legend: { display: isCircular },
+					animation: !matchMedia('(prefers-reduced-motion: reduce)').matches
 				}
 			}
 		});
