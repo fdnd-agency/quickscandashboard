@@ -65,8 +65,8 @@ body {
 
 /* Global hoeft niet omdat dit al globaal is in dit bestand */
 
-body:has(#menu:focus-visible) label[for="menu"] {
-	outline: 2px solid white;
+body:has(#menu:focus-visible) label[for='menu'] {
+	outline: 2px solid var(--highlight-color);
 	border-radius: 3px;
 }
 
@@ -89,4 +89,3 @@ a {
 h1 {
 	color: var(--text-color);
 }
-
