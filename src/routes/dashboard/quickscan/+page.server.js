@@ -47,13 +47,18 @@ export async function load({ fetch }) {
 	const text = await res.text();
 	const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 
-	// columns is een lijst met alleen kolomnamen [datum, tijd etc.]
-	// voor elke rij koppel je elke kolomnaam aan de cel op dezelfde plek
-	// van de paren maak je 1 object en ?.v('is een value(cel) leeg?') geef dan '' geen crash
-	// hiermee maak je objecten zodat je row.Voertuigtype kunt schrijven en niet row.c[9].v
+	// cols bevat de kolomnamen (label), elke rij heeft een array c met cellen ({ v: waarde }).
+	// Combineer die tot objecten, zodat je row.Voertuigtype kunt gebruiken i.p.v. rij.c[9].v
+	// Lege cellen komen binnen als null of '' en worden 'Onbekend', zodat ze een label krijgen
+	// in de grafieken. Geen || gebruiken: dan zou een echte 0 ook 'Onbekend' worden.
+	const cellValue = (cell) => {
+		const value = cell?.v;
+		return value === null || value === undefined || value === '' ? 'Onbekend' : value;
+	};
+
 	const columns = json.table.cols.map((col) => col.label);
 	const rows = json.table.rows.map((row) =>
-		Object.fromEntries(columns.map((column, index) => [column, row.c[index]?.v ?? '']))
+		Object.fromEntries(columns.map((column, index) => [column, cellValue(row.c[index])]))
 	);
 
 	const vehicleCounts = countColumn(rows, 'Voertuigtype');

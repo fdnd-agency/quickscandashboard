@@ -50,7 +50,7 @@
 		title="Hinder"
 		chartLabels={data.hinderType}
 		chartData={data.hinderAmount}
-		dataLabel="soorten hinder"
+		dataLabel="Soorten hinder"
 	/>
 
 	<Chart

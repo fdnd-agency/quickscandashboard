@@ -65,8 +65,8 @@ body {
 
 /* Global hoeft niet omdat dit al globaal is in dit bestand */
 
-body:has(#menu:focus-visible) label[for="menu"] {
-	outline: 2px solid white;
+body:has(#menu:focus-visible) label[for='menu'] {
+	outline: 2px solid var(--highlight-color);
 	border-radius: 3px;
 }
 
@@ -90,3 +90,9 @@ h1 {
 	color: var(--text-color);
 }
 
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
