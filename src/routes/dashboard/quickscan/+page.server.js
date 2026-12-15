@@ -8,9 +8,28 @@ const countColumn = (rows, column) => {
 	for (const row of rows) {
 		const value = row[column];
 		counts[value] = (counts[value] ?? 0) + 1;
-	}	
+	}
 
 	return counts;
+};
+
+// Groepeer rijen op twee kolommen, voor een gestapelde grafiek (StackedChart).
+// labels zijn plekken en worden balken
+// stacks zijn statussen en worden kleuren van de balk
+const groupRows = (rows, groupColumn, stackColumn) => {
+	const labels = [...new Set(rows.map((row) => row[groupColumn]))];
+	const stacks = [...new Set(rows.map((row) => row[stackColumn]))];
+
+	const datasets = stacks.map((stack) => ({
+		label: stack,
+		// per balk: tel de rijen die bij deze balk én dit stuk horen
+		data: labels.map(
+			(label) =>
+				rows.filter((row) => row[groupColumn] === label && row[stackColumn] === stack).length
+		)
+	}));
+
+	return { labels, datasets };
 };
 
 // Haalt de quickscan-data als JSON op uit de Google Spreadsheet (gviz-endpoint)
@@ -24,15 +43,14 @@ export async function load({ fetch }) {
 		error(500, 'Er ging iets mis bij het ophalen van de data');
 	}
 
-	// Google stuurt geen pure JSON terug maar JavaScript:
-	// google.visualization.Query.setResponse({...});
-	// Daarom eerst als tekst ophalen en alleen het stuk tussen de eerste { en laatste } parsen.
+	// omdat google geen nette JSON terugstuurt moet je eerst parsen en dan wat er tussen {..} staat extracten om mee te kunnen werken
 	const text = await res.text();
 	const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 
-	// cols bevat de kolomnamen (label), elke rij heeft een array c met cellen ({ v: waarde }).
-	// Combineer die tot objecten, zodat je row.Voertuigtype kunt gebruiken i.p.v. rij.c[9].v
-	// Lege cellen zijn null, vandaar ?.v ?? ''
+	// columns is een lijst met alleen kolomnamen [datum, tijd etc.]
+	// voor elke rij koppel je elke kolomnaam aan de cel op dezelfde plek
+	// van de paren maak je 1 object en ?.v('is een value(cel) leeg?') geef dan '' geen crash
+	// hiermee maak je objecten zodat je row.Voertuigtype kunt schrijven en niet row.c[9].v
 	const columns = json.table.cols.map((col) => col.label);
 	const rows = json.table.rows.map((row) =>
 		Object.fromEntries(columns.map((column, index) => [column, row.c[index]?.v ?? '']))
@@ -44,7 +62,7 @@ export async function load({ fetch }) {
 	const activityLocationCounts = countColumn(rows, 'Plek activiteit');
 	const hinderCounts = countColumn(rows, 'Hinder');
 	const statusCounts = countColumn(rows, 'Status plek');
-
+	const stacked = groupRows(rows, 'Plek activiteit', 'Status plek');
 
 	// keys zijn de namen voor de labels, values de aantallen voor de staven/segmenten
 	return {
@@ -66,6 +84,8 @@ export async function load({ fetch }) {
 		statusType: Object.keys(statusCounts),
 		statusAmount: Object.values(statusCounts),
 
+		// { labels, datasets } voor StackedChart: status per plek activiteit
+		stacked
 	};
 }
 
