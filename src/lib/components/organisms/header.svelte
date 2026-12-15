@@ -15,7 +15,6 @@
 <style>
     header {
         height: 3rem;
-        margin-bottom: 1rem;
         margin-left: var(--sidebar-width);
         border-bottom: 1px solid var(--component-outline);
         transition: margin-left .2s;
