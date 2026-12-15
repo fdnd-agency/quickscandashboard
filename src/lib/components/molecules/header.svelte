@@ -1,12 +1,29 @@
 <script>
 	import sidebar from '#lib/assets/Sidebar.svg';
 	import { page } from '$app/state';
+
+	const pageNames = {
+		overview: 'Overview',
+		trends: 'Trends',
+		daydetail: 'Day detail',
+		locations: 'Locations',
+		groups: 'Groups',
+		selections: 'Selections',
+		quickscan: 'Quickscan'
+	};
+
+	const slug = $derived(page.url.pathname.split('/').at(-1));
+	const pageName = $derived(pageNames[slug] ?? 'Dashboard');
 </script>
+
+<svelte:head>
+	<title>{pageName} - Coding The Curbs Dashboard</title>
+</svelte:head>
 
 <header>
 	<label for="menu"><img src={sidebar} alt="Menu in- of uitklappen" /></label>
 
-	<h1>{page.url.pathname.split('/').at(-1)}</h1>
+	<h1>{pageName}</h1>
 	<!-- in een grote string/route elke keer als een"/" word gevonden word de string opgesplitst de .at(-1) selecteerd de laatste split/item in de array.
     (de array begint altijd bij 0 bij -1 loopt het naar de laatste -2 de een na laatste) -->
 </header>

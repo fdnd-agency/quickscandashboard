@@ -9,7 +9,6 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Coding The Curbs Dashboard</title>
 </svelte:head>
 <Header />
 <Sidebar />
