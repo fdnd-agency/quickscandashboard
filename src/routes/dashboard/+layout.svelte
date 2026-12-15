@@ -4,8 +4,6 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import '#lib/styles/stylesheet.css';
 
-	import { page } from '$app/state';
-	
 	let { children } = $props();
 </script>
 

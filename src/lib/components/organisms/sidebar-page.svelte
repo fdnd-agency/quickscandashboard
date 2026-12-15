@@ -12,8 +12,6 @@
 	import trends from '#lib/assets/trends.svg';
 	import logoctc from '#lib/assets/logo-ctc.svg';
 	import logominctc from '#lib/assets/logo-min-ctc.svg';
-
-	let { data } = $props();
 </script>
 
 <div class="collapsible-menu">
