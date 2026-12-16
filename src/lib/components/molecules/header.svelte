@@ -1,6 +1,7 @@
 <script>
 	import sidebar from '#lib/assets/Sidebar.svg';
 	import { page } from '$app/state';
+	import DarkLightSwitch from '#lib/components/atoms/light-dark-switch.svelte';
 
 	const pageNames = {
 		overview: 'Overview',
@@ -26,6 +27,7 @@
 	<h1>{pageName}</h1>
 	<!-- in een grote string/route elke keer als een"/" word gevonden word de string opgesplitst de .at(-1) selecteerd de laatste split/item in de array.
     (de array begint altijd bij 0 bij -1 loopt het naar de laatste -2 de een na laatste) -->
+    <DarkLightSwitch />
 </header>
 
 <style>
