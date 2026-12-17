@@ -29,15 +29,15 @@
 </header>
 
 <style>
-	header {
-		height: 3rem;
-		margin-bottom: 1rem;
-		margin-left: var(--sidebar-width);
-		border-bottom: 1px solid var(--component-outline);
-		transition: margin-left 0.2s;
-		display: flex;
-		align-items: center;
-	}
+    header {
+        height: 3rem;
+		/* margin-bottom: 1rem; */
+        margin-left: var(--sidebar-width);
+        border-bottom: 1px solid var(--component-outline);
+        transition: margin-left .2s;
+        display: flex;
+        align-items: center;
+    }
 
 	/* Sidebar ingeklapt: header schuift mee naar de smalle sidebar */
 	:global(body:has(#menu:checked)) header {
