@@ -1,15 +1,12 @@
 <script>
 	import Chart from 'chart.js/auto';
-	import { themeColors, applyThemeColors } from '#lib/chart-theme.js';
+	import { themeColors } from '#lib/chart-theme.js';
 
 	let { title, chartLabels, chartData, dataLabel, chartType } = $props();
 
 	let canvas = $state();
 	// wordt true zodra de grafiek getekend is → dan verbergen we de tabel visueel
 	let ready = $state(false);
-
-	// $state.raw: Svelte volgt alleen of er een grafiek is, niet alles wat Chart.js erin verandert
-	let chart = $state.raw();
 
 	// pie en doughnut gedragen zich anders dan line en bar
 	const isCircular = $derived(chartType === 'pie' || chartType === 'doughnut');
@@ -18,18 +15,32 @@
 	const total = $derived(chartData.reduce((a, b) => a + b, 0) || 1);
 	const max = $derived(Math.max(...chartData, 0) || 1);
 
-	// 1. Grafiek aanmaken. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
+	// Grafiek tekenen. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
+	// Hij draait opnieuw (en tekent de grafiek opnieuw) als de data of het thema verandert.
 	$effect(() => {
 		if (!canvas) return;
 
-		const instance = new Chart(canvas, {
+		const { text, grid, background, palette } = themeColors.current;
+		const data = $state.snapshot(chartData);
+
+		// kleur van de tekst en de gridlijnen
+		Chart.defaults.color = text;
+		Chart.defaults.borderColor = grid;
+
+		const chart = new Chart(canvas, {
 			type: chartType,
 			data: {
 				labels: $state.snapshot(chartLabels),
 				datasets: [
 					{
 						label: dataLabel,
-						data: $state.snapshot(chartData),
+						data,
+						// taart: één kleur per punt (het palet loopt rond), anders één kleur
+						backgroundColor: isCircular
+							? data.map((_, i) => palette[i % palette.length])
+							: palette[0],
+						// taart: rand in de achtergrondkleur, zodat de punten los van elkaar lijken
+						borderColor: isCircular ? background : palette[0],
 						borderWidth: isCircular ? 2 : undefined,
 						tension: isCircular ? undefined : 0.4,
 						pointStyle: isCircular ? undefined : false
@@ -44,33 +55,10 @@
 			}
 		});
 
-		chart = instance;
 		ready = true;
 
 		// wordt uitgevoerd vóór de volgende run en bij het verwijderen van het component
-		return () => instance.destroy();
-	});
-
-	// 2. Kleuren zetten. Draait opnieuw bij elke themawissel, de grafiek zelf blijft staan.
-	$effect(() => {
-		if (!chart) return;
-
-		const colors = themeColors.current;
-		const [dataset] = chart.data.datasets;
-
-		if (isCircular) {
-			// één kleur per taartpunt, het palet loopt rond bij meer punten dan kleuren
-			dataset.backgroundColor = dataset.data.map(
-				(_, i) => colors.palette[i % colors.palette.length]
-			);
-			// rand in de achtergrondkleur, zodat de punten los van elkaar lijken
-			dataset.borderColor = colors.background;
-		} else {
-			dataset.backgroundColor = colors.palette[0];
-			dataset.borderColor = colors.palette[0];
-		}
-
-		applyThemeColors(chart, colors);
+		return () => chart.destroy();
 	});
 </script>
 
