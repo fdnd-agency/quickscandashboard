@@ -22,9 +22,10 @@
 </svelte:head>
 
 <header>
+    <section>
 	<label for="menu"><img src={sidebar} alt="Menu in- of uitklappen" /></label>
-
 	<h1>{pageName}</h1>
+    </section>
 	<!-- in een grote string/route elke keer als een"/" word gevonden word de string opgesplitst de .at(-1) selecteerd de laatste split/item in de array.
     (de array begint altijd bij 0 bij -1 loopt het naar de laatste -2 de een na laatste) -->
     <DarkLightSwitch />
@@ -40,8 +41,16 @@
 		transition: margin-left 0.2s;
 		display: flex;
 		align-items: center;
-		place-content: end space-between;
+		place-content: start space-between;
+		gap: 1em;
+
+		section {
+		    display: flex;
+		    align-items: center;
+		}
 	}
+
+
 
 
 
