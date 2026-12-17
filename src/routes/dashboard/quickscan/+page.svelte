@@ -1,10 +1,18 @@
 <script>
 	import Chart from '#lib/components/molecules/Chart.svelte';
+	import StackedChart from '#lib/components/molecules/StackedChart.svelte';
 
 	let { data } = $props();
 </script>
 
 <section>
+	<!-- labels en datasets komen uit groupRows() in +page.server.js -->
+	<StackedChart
+		title="Status per plek activiteit"
+		chartLabels={data.stacked.labels}
+		datasets={data.stacked.datasets}
+	/>
+
 	<Chart
 		chartType="bar"
 		title="voertuigtypes"
@@ -42,7 +50,7 @@
 		title="Hinder"
 		chartLabels={data.hinderType}
 		chartData={data.hinderAmount}
-		dataLabel="soorten hinder"
+		dataLabel="Soorten hinder"
 	/>
 
 	<Chart
