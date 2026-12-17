@@ -1,6 +1,6 @@
 <script>
 	import Chart from 'chart.js/auto';
-	import { themeColors, applyThemeColors } from '#lib/chart-theme.js';
+	import { themeColors } from '#lib/chart-theme.js';
 
 	// datasets: [{ label: 'Goed', data: [3, 5, 2] }, { label: 'Fout', data: [1, 0, 4] }]
 	// horizontal: true → balken liggen (indexAxis 'y')
@@ -10,23 +10,32 @@
 	// wordt true zodra de grafiek getekend is → dan verbergen we de tabel visueel
 	let ready = $state(false);
 
-	// $state.raw: Svelte volgt alleen of er een grafiek is, niet alles wat Chart.js erin verandert
-	let chart = $state.raw();
-
 	// totaal per categorie (één gestapelde balk), voor de fallback-tabel
 	const totals = $derived(
 		chartLabels.map((_, i) => datasets.reduce((sum, set) => sum + (set.data[i] ?? 0), 0))
 	);
 
-	// 1. Grafiek aanmaken. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
+	// Grafiek tekenen. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
+	// Hij draait opnieuw (en tekent de grafiek opnieuw) als de data of het thema verandert.
 	$effect(() => {
 		if (!canvas) return;
 
-		const instance = new Chart(canvas, {
+		const { text, grid, palette } = themeColors.current;
+
+		// kleur van de tekst en de gridlijnen
+		Chart.defaults.color = text;
+		Chart.defaults.borderColor = grid;
+
+		const chart = new Chart(canvas, {
 			type: 'bar',
 			data: {
 				labels: $state.snapshot(chartLabels),
-				datasets: $state.snapshot(datasets).map(({ label, data }) => ({ label, data }))
+				// één kleur per dataset, het palet loopt rond bij meer datasets dan kleuren
+				datasets: $state.snapshot(datasets).map(({ label, data }, i) => ({
+					label,
+					data,
+					backgroundColor: palette[i % palette.length]
+				}))
 			},
 			options: {
 				animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -43,25 +52,10 @@
 			}
 		});
 
-		chart = instance;
 		ready = true;
 
 		// wordt uitgevoerd vóór de volgende run en bij het verwijderen van het component
-		return () => instance.destroy();
-	});
-
-	// 2. Kleuren zetten. Draait opnieuw bij elke themawissel, de grafiek zelf blijft staan.
-	$effect(() => {
-		if (!chart) return;
-
-		const colors = themeColors.current;
-
-		// één kleur per dataset, het palet loopt rond bij meer datasets dan kleuren
-		chart.data.datasets.forEach((dataset, i) => {
-			dataset.backgroundColor = colors.palette[i % colors.palette.length];
-		});
-
-		applyThemeColors(chart, colors);
+		return () => chart.destroy();
 	});
 </script>
 
@@ -100,6 +94,7 @@
 		color: var(--text-color);
 		border: solid var(--component-outline) 2px;
 		border-radius: 1em;
+		width: 500px;
 
 		h2 {
 			margin: 0;

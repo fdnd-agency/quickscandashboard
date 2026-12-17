@@ -52,18 +52,3 @@ class ThemeColors {
 }
 
 export const themeColors = new ThemeColors();
-
-// Zet tekst- en gridkleuren op een bestaande grafiek en tekent hem opnieuw.
-// De grafiek blijft staan: opnieuw aanmaken liet hem verspringen van grootte.
-export function applyThemeColors(chart, { text, grid }) {
-	const { options } = chart;
-
-	for (const scale of Object.values(options.scales)) {
-		scale.ticks.color = text;
-		scale.grid.color = grid;
-		scale.border.color = grid;
-	}
-	options.plugins.legend.labels.color = text;
-
-	chart.update();
-}
