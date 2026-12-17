@@ -100,7 +100,8 @@
 		color: var(--text-color);
 		border: solid var(--component-outline) 2px;
 		border-radius: 1em;
-
+		width: 500px;
+		
 		h2 {
 			margin: 0;
 			padding-bottom: var(--spacing-8px);
