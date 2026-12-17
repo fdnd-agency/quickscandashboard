@@ -1,19 +1,6 @@
+/* Design tokens: alles wat niet met kleur te maken heeft */
 :root {
 	--border-radius: 8px;
-
-	--background: hsl(247, 82%, 98%);
-	--component-background: hsl(253, 46%, 92%);
-	--component-outline: hsl(240, 20%, 83%);
-	--text-color: hsl(256, 33%, 15%);
-	--highlight-color: hsl(253, 90%, 63%);
-	--accent-color: hsl(257, 86%, 74%);
-	--hover-color: hsl(253, 33%, 95%);
-	--active-state: hsl(251, 49%, 93%);
-	--chart-1: hsl(257, 89%, 74%);
-	--chart-2: hsl(195, 100%, 45%);
-	--chart-3: hsl(167, 52%, 51%);
-	--chart-4: hsl(25, 86%, 66%);
-	--chart-5: hsl(318, 79%, 70%);
 
 	/* Spacing systeem */
 	--spacing-4px: 4px;
@@ -35,22 +22,35 @@
 	--text-size-xxl: 5em;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--background: hsl(258, 36%, 5%);
-		--component-background: hsl(254, 29%, 9%);
-		--component-outline: hsl(257, 36%, 27%);
-		--text-color: hsl(253, 46%, 92%);
-		--highlight-color: hsl(253, 90%, 63%);
-		--accent-color: hsl(257, 86%, 74%);
-		--hover-color: hsl(258, 23%, 11%);
-		--active-state: hsl(253, 21%, 17%);
-		--chart-1: hsl(257, 89%, 74%);
-		--chart-2: hsl(195, 100%, 45%);
-		--chart-3: hsl(167, 52%, 51%);
-		--chart-4: hsl(25, 86%, 66%);
-		--chart-5: hsl(318, 79%, 70%);
-	}
+/* Kleuren: light-dark(lichte waarde, donkere waarde).
+   color-scheme bepaalt welke van de twee gebruikt wordt. Standaard volgt dat het OS,
+   light-dark-switch.svelte zet data-theme op <html> om het vast te zetten. */
+:root {
+	color-scheme: light dark;
+
+	--background: light-dark(hsl(247, 82%, 98%), hsl(258, 36%, 5%));
+	--component-background: light-dark(hsl(253, 46%, 92%), hsl(254, 29%, 9%));
+	--component-outline: light-dark(hsl(240, 20%, 83%), hsl(257, 36%, 27%));
+	--text-color: light-dark(hsl(256, 33%, 15%), hsl(253, 46%, 92%));
+	--hover-color: light-dark(hsl(253, 33%, 95%), hsl(258, 23%, 11%));
+	--active-state: light-dark(hsl(251, 49%, 93%), hsl(253, 21%, 17%));
+
+	/* Zelfde kleur in beide thema's, dus geen light-dark() nodig */
+	--highlight-color: hsl(253, 90%, 63%);
+	--accent-color: hsl(257, 86%, 74%);
+	--chart-1: hsl(257, 89%, 74%);
+	--chart-2: hsl(195, 100%, 45%);
+	--chart-3: hsl(167, 52%, 51%);
+	--chart-4: hsl(25, 86%, 66%);
+	--chart-5: hsl(318, 79%, 70%);
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
 }
 
 * {
@@ -61,12 +61,16 @@
 
 body {
 	background: var(--background);
+	color: var(--text-color);
+	transition:
+		background-color 0.4s ease,
+		color 0.4s ease;
 }
 
 /* Global hoeft niet omdat dit al globaal is in dit bestand */
 
-body:has(#menu:focus-visible) label[for='menu'] {
-	outline: 2px solid var(--highlight-color);
+body:has(#menu:focus-visible) label[for="menu"] {
+	outline: 2px solid white;
 	border-radius: 3px;
 }
 
@@ -88,11 +92,4 @@ a {
 
 h1 {
 	color: var(--text-color);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	* {
-		transition-duration: 0.01ms !important;
-		animation-duration: 0.01ms !important;
-	}
 }
