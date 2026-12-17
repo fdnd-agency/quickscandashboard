@@ -1,5 +1,6 @@
 <script>
 	import Chart from 'chart.js/auto';
+	import { themeColors, applyThemeColors } from '#lib/chart-theme.js';
 
 	// datasets: [{ label: 'Goed', data: [3, 5, 2] }, { label: 'Fout', data: [1, 0, 4] }]
 	// horizontal: true → balken liggen (indexAxis 'y')
@@ -9,39 +10,26 @@
 	// wordt true zodra de grafiek getekend is → dan verbergen we de tabel visueel
 	let ready = $state(false);
 
+	// $state.raw: Svelte volgt alleen of er een grafiek is, niet alles wat Chart.js erin verandert
+	let chart = $state.raw();
+
 	// totaal per categorie (één gestapelde balk), voor de fallback-tabel
 	const totals = $derived(
 		chartLabels.map((_, i) => datasets.reduce((sum, set) => sum + (set.data[i] ?? 0), 0))
 	);
 
-	const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-	// $effect draait alleen in de browser, dus alleen als JavaScript werkt
+	// 1. Grafiek aanmaken. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
 	$effect(() => {
 		if (!canvas) return;
 
-		const textColor = cssVar('--text-color');
-		const gridColor = cssVar('--component-outline');
-
-		// Palet uit de stylesheet, één kleur per dataset (loopt rond bij meer datasets)
-		const palette = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].map((name) =>
-			cssVar(name)
-		);
-
-		Chart.defaults.color = textColor;
-		Chart.defaults.borderColor = gridColor;
-
-		const chart = new Chart(canvas, {
+		const instance = new Chart(canvas, {
 			type: 'bar',
 			data: {
 				labels: $state.snapshot(chartLabels),
-				datasets: $state.snapshot(datasets).map((set, i) => ({
-					label: set.label,
-					data: set.data,
-					backgroundColor: palette[i % palette.length]
-				}))
+				datasets: $state.snapshot(datasets).map(({ label, data }) => ({ label, data }))
 			},
 			options: {
+				animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
 				indexAxis: horizontal ? 'y' : 'x',
 				// stacked op beide assen zorgt dat de datasets op elkaar gestapeld worden
 				scales: {
@@ -55,10 +43,25 @@
 			}
 		});
 
+		chart = instance;
 		ready = true;
 
 		// wordt uitgevoerd vóór de volgende run en bij het verwijderen van het component
-		return () => chart.destroy();
+		return () => instance.destroy();
+	});
+
+	// 2. Kleuren zetten. Draait opnieuw bij elke themawissel, de grafiek zelf blijft staan.
+	$effect(() => {
+		if (!chart) return;
+
+		const colors = themeColors.current;
+
+		// één kleur per dataset, het palet loopt rond bij meer datasets dan kleuren
+		chart.data.datasets.forEach((dataset, i) => {
+			dataset.backgroundColor = colors.palette[i % colors.palette.length];
+		});
+
+		applyThemeColors(chart, colors);
 	});
 </script>
 

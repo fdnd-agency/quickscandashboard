@@ -137,8 +137,4 @@
       transition-duration: 0s;
     }
   }
-
-  :global(:root[data-theme='dark']) {
-    color-scheme: dark;
-  }
 </style>

@@ -1,11 +1,15 @@
 <script>
 	import Chart from 'chart.js/auto';
+	import { themeColors, applyThemeColors } from '#lib/chart-theme.js';
 
 	let { title, chartLabels, chartData, dataLabel, chartType } = $props();
 
 	let canvas = $state();
 	// wordt true zodra de grafiek getekend is → dan verbergen we de tabel visueel
 	let ready = $state(false);
+
+	// $state.raw: Svelte volgt alleen of er een grafiek is, niet alles wat Chart.js erin verandert
+	let chart = $state.raw();
 
 	// pie en doughnut gedragen zich anders dan line en bar
 	const isCircular = $derived(chartType === 'pie' || chartType === 'doughnut');
@@ -14,46 +18,18 @@
 	const total = $derived(chartData.reduce((a, b) => a + b, 0) || 1);
 	const max = $derived(Math.max(...chartData, 0) || 1);
 
-	// maak een cssVar functie
-	const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-	// $effect draait alleen in de browser, dus alleen als JavaScript werkt
+	// 1. Grafiek aanmaken. $effect draait alleen in de browser, dus alleen als JavaScript werkt.
 	$effect(() => {
 		if (!canvas) return;
 
-		// onderstaande dataset regels zijn gemaakt door claude, heeft te maken met het uitlezen van verschillende
-		// kleuren uit de stylesheet met JS, hij telt langs de variabelen (--chart-1 & --chart-2 etc)
-		// maak van css-variablele een JS-variabele
-		const textColor = cssVar('--text-color');
-		const gridColor = cssVar('--component-outline');
-
-		// Palet uit de stylesheet
-		const palette = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].map((name) =>
-			cssVar(name)
-		);
-
-		// één kleur per segment, palet loopt rond als er meer data dan kleuren is
-		const data = $state.snapshot(chartData);
-		const segmentColors = data.map((_, i) => palette[i % palette.length]);
-
-		// kleur van de text
-		Chart.defaults.color = textColor;
-		// kleur van de grafiek gridlines
-		Chart.defaults.borderColor = gridColor;
-
-		const chart = new Chart(canvas, {
+		const instance = new Chart(canvas, {
 			type: chartType,
 			data: {
 				labels: $state.snapshot(chartLabels),
 				datasets: [
 					{
 						label: dataLabel,
-						data,
-
-						// kleur van het vierkant op de hover
-						backgroundColor: isCircular ? segmentColors : palette[0],
-						// kleur/styling van de line
-						borderColor: isCircular ? cssVar('--component-background') : palette[0],
+						data: $state.snapshot(chartData),
 						borderWidth: isCircular ? 2 : undefined,
 						tension: isCircular ? undefined : 0.4,
 						pointStyle: isCircular ? undefined : false
@@ -61,17 +37,40 @@
 				]
 			},
 			options: {
+				animation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
 				plugins: {
-					legend: { display: isCircular },
-					animation: !matchMedia('(prefers-reduced-motion: reduce)').matches
+					legend: { display: isCircular }
 				}
 			}
 		});
 
+		chart = instance;
 		ready = true;
 
 		// wordt uitgevoerd vóór de volgende run en bij het verwijderen van het component
-		return () => chart.destroy();
+		return () => instance.destroy();
+	});
+
+	// 2. Kleuren zetten. Draait opnieuw bij elke themawissel, de grafiek zelf blijft staan.
+	$effect(() => {
+		if (!chart) return;
+
+		const colors = themeColors.current;
+		const [dataset] = chart.data.datasets;
+
+		if (isCircular) {
+			// één kleur per taartpunt, het palet loopt rond bij meer punten dan kleuren
+			dataset.backgroundColor = dataset.data.map(
+				(_, i) => colors.palette[i % colors.palette.length]
+			);
+			// rand in de achtergrondkleur, zodat de punten los van elkaar lijken
+			dataset.borderColor = colors.background;
+		} else {
+			dataset.backgroundColor = colors.palette[0];
+			dataset.borderColor = colors.palette[0];
+		}
+
+		applyThemeColors(chart, colors);
 	});
 </script>
 
