@@ -22,12 +22,14 @@
 </svelte:head>
 
 <header>
-	<label for="menu">
-		{@html sidebar}
-		<span class="visually-hidden">Menu in- of uitklappen</span>
-	</label>
+	<section>
+		<label for="menu">
+			{@html sidebar}
+			<span class="visually-hidden">Menu in- of uitklappen</span>
+		</label>
 
-	<h1>{pageName}</h1>
+		<h1>{pageName}</h1>
+    </section>
 	<!-- in een grote string/route elke keer als een"/" word gevonden word de string opgesplitst de .at(-1) selecteerd de laatste split/item in de array.
     (de array begint altijd bij 0 bij -1 loopt het naar de laatste -2 de een na laatste) -->
 	<DarkLightSwitch />
@@ -35,6 +37,7 @@
 
 <style>
 	header {
+	    display: flex;
 		height: 3rem;
 		margin-bottom: 1rem;
 		margin-left: var(--sidebar-width);
@@ -42,7 +45,18 @@
 		transition: margin-left 0.2s;
 		display: flex;
 		align-items: center;
+		place-content: start space-between;
+		gap: 1em;
+
+		section {
+		    display: flex;
+		    align-items: center;
+		}
 	}
+
+
+
+
 
 	/* Sidebar ingeklapt: header schuift mee naar de smalle sidebar */
 	:global(body:has(#menu:checked)) header {
