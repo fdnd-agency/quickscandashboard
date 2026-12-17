@@ -32,6 +32,7 @@
 
 <style>
 	header {
+	    display: flex;
 		height: 3rem;
 		margin-bottom: 1rem;
 		margin-left: var(--sidebar-width);
@@ -39,7 +40,10 @@
 		transition: margin-left 0.2s;
 		display: flex;
 		align-items: center;
+		place-content: end space-between;
 	}
+
+
 
 	/* Sidebar ingeklapt: header schuift mee naar de smalle sidebar */
 	:global(body:has(#menu:checked)) header {
