@@ -118,10 +118,10 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.625rem 1.25rem;
-		border: 1px solid #e4e4e7;
+		border:  1px solid var(--component-outline);
 		border-radius: 0.875rem;
-		background: #fff;
-		color: #18181b;
+		background: var(--background-button);
+		color: var(--text-color);
 		font-size: 1.125rem;
 		cursor: pointer;
 		list-style: none; /* standaard driehoekje weg */
@@ -131,12 +131,13 @@
 		display: none; /* driehoekje weg in Safari */
 	}
 	summary:hover {
-		background: #fafafa;
+		background:var(--hover-color);
 	}
 	/* focusrand alleen bij toetsenbord, niet bij muisklik */
 	summary:focus-visible {
 		outline: 2px solid #18181b;
 		outline-offset: 2px;
+
 	}
 
 	/* vinkje: lijn i.p.v. vulling, standaard verborgen */
@@ -175,9 +176,9 @@
 		z-index: 10; /* boven de grafieken */
 		min-width: 16rem;
 		padding: 0.5rem;
-		border: 1px solid #e4e4e7;
+		border: 1px solid var(--component-outline);
 		border-radius: 0.875rem;
-		background: #fff;
+		background: var(--component-background);
 		box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 	}
 
@@ -187,7 +188,8 @@
 		float: left;
 		width: 100%;
 		padding: 0.5rem 0.75rem;
-		color: #71717a;
+		background: var(--component-background);
+		color: var(--text-color);
 		font-size: 0.95rem;
 	}
 
@@ -199,13 +201,13 @@
 		padding: 0.6rem 0.75rem;
 		border-radius: 0.5rem;
 		font-size: 1.125rem;
-		color: #18181b;
+		background: var(--background-button);
 		cursor: pointer;
 	}
 	/* highlight bij hover en bij toetsenbordfocus op de radio */
 	.option:hover,
 	.option:has(input:focus-visible) {
-		background: #f4f4f5;
+		background: var(--hover-color);
 	}
 
 	/* Radio visueel verbergen, maar bereikbaar houden voor toetsenbord/screenreader */
@@ -222,8 +224,8 @@
 		padding: 0.6rem;
 		border: 0;
 		border-radius: 0.5rem;
-		background: #18181b;
-		color: #fff;
+		background: var(--background-button);
+		color: var(--text-color);
 		font: inherit; /* buttons erven het lettertype niet vanzelf */
 		cursor: pointer;
 	}
