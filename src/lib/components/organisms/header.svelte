@@ -39,13 +39,13 @@
 	header {
 	    display: flex;
 		height: 3rem;
-		margin-bottom: 1rem;
 		margin-left: var(--sidebar-width);
 		border-bottom: 1px solid var(--component-outline);
 		transition: margin-left 0.2s;
 		display: flex;
 		align-items: center;
 		place-content: start space-between;
+		background: var(--component-background);
 		gap: 1em;
 
 		section {
