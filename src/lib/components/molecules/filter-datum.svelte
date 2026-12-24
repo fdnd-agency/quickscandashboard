@@ -178,9 +178,6 @@
 		align-self: center;
 	}
 
-	input[type='date']::-webkit-calendar-picker-indicator {
-		filter: invert(1);
-	}
 
 	.left {
 		border-radius: 1em 0 0 1em;
